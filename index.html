@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOLDO v1.0.0 — Super App</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0818;--bg2:#140f22;--card:#1a1330;--card2:#221a3a;
+  --border:rgba(255,255,255,0.08);
+  --grad:linear-gradient(135deg,#8B2FC9,#E8436A,#FF8C42);
+  --purple:#9B4DFF;--pink:#E8436A;--orange:#FF8C42;--gold:#FFD166;
+  --teal:#00D4AA;--blue:#4F8EF7;--text:#F0EAFF;--text2:#9A8CB5;--text3:#4A3D6B;
+  --green:#00D4AA;--red:#FF4E6A;
+}
+body{font-family:"Nunito",sans-serif;background:#050510;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:50px;border:1.5px solid rgba(255,255,255,0.1);overflow:hidden;position:relative;box-shadow:0 50px 150px rgba(0,0,0,0.9),0 0 0 6px rgba(255,255,255,0.03),inset 0 1px 0 rgba(255,255,255,0.08)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:130px;height:34px;background:#000;border-radius:0 0 22px 22px;z-index:100}
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;padding-bottom:100px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:86px;background:rgba(13,8,24,0.96);backdrop-filter:blur(24px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding-bottom:16px;z-index:50}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 12px;border-radius:14px;transition:all 0.2s}
+.nav-item.active .nav-icon{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-item.active .nav-lbl{color:#E8436A;font-weight:800}
+.nav-icon{font-size:22px;color:var(--text3);transition:all 0.2s}
+.nav-lbl{font-size:9px;color:var(--text3);font-weight:600;transition:all 0.2s}
+/* TOP BAR */
+.top-bar{position:sticky;top:0;z-index:40;background:rgba(13,8,24,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:44px 18px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.top-bar-title{font-size:19px;font-weight:900;color:var(--text)}
+/* BRAND BAR */
+.brand-bar{position:sticky;top:0;z-index:40;background:rgba(13,8,24,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:44px 18px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.brand-logo{width:34px;height:34px;border-radius:10px;object-fit:cover}
+.brand-name{font-size:18px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.vip-pill{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;background:var(--grad);color:#fff}
+/* NOTIF BELL */
+.bell-btn{position:relative;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;border:1px solid var(--border)}
+.bell-dot{position:absolute;top:5px;right:5px;width:10px;height:10px;background:var(--pink);border-radius:50%;border:2px solid var(--bg);font-size:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+/* TAB BAR */
+.tab-bar{display:flex;padding:0 14px;flex-shrink:0;gap:4px;border-bottom:1px solid var(--border);background:rgba(13,8,24,0.95)}
+.tab-btn{flex:1;padding:10px 4px;text-align:center;font-size:12px;font-weight:800;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s}
+.tab-btn.active{color:var(--pink);border-bottom-color:var(--pink)}
+/* SEC TITLE */
+.sec-title{font-size:12px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:1px;padding:14px 18px 8px}
+/* MSG */
+.msg-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background 0.15s}
+.msg-item:hover{background:rgba(255,255,255,0.03)}
+.msg-av{width:48px;height:48px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;position:relative}
+.msg-online{position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid var(--bg)}
+.msg-body{flex:1;min-width:0}
+.msg-name{font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px;display:flex;justify-content:space-between}
+.msg-time{font-size:10px;color:var(--text3);font-weight:600}
+.msg-preview{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between}
+.msg-badge{background:var(--grad);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px;flex-shrink:0}
+/* GROUPS */
+.group-card{margin:0 14px 10px;background:var(--card);border-radius:20px;border:1px solid var(--border);padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.2s}
+.group-card:hover{border-color:rgba(139,47,201,0.4)}
+.group-av{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.group-info{flex:1}
+.group-name{font-size:14px;font-weight:800;color:var(--text);margin-bottom:3px}
+.group-meta{font-size:11px;color:var(--text3)}
+.group-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px}
+/* REEL */
+.reel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+.reel-card{border-radius:18px;overflow:hidden;aspect-ratio:9/14;position:relative;cursor:pointer;background:var(--card2)}
+.reel-thumb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px}
+.reel-overlay{position:absolute;bottom:0;left:0;right:0;padding:12px 10px;background:linear-gradient(to top,rgba(0,0,0,0.8),transparent)}
+.reel-user{font-size:11px;font-weight:700;color:#fff;margin-bottom:2px}
+.reel-likes{font-size:10px;color:rgba(255,255,255,0.7)}
+.reel-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:16px}
+.reel-verified{position:absolute;top:8px;right:8px;background:var(--grad);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+/* VIDEO */
+.video-card{margin:0 14px 12px;background:var(--card);border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--border);transition:border-color 0.2s}
+.video-card:hover{border-color:rgba(232,67,106,0.4)}
+.video-thumb{height:160px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:50px;position:relative}
+.video-dur{position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.75);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;font-family:"Space Grotesk",monospace}
+.video-play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid rgba(255,255,255,0.3)}
+.video-info{padding:12px 14px}
+.video-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
+.video-meta{font-size:11px;color:var(--text3);display:flex;gap:12px}
+/* SVC */
+.svc-card{margin:0 14px 10px;background:var(--card);border-radius:20px;border:1px solid var(--border);padding:14px;cursor:pointer;transition:border-color 0.2s}
+.svc-card:hover{border-color:rgba(139,47,201,0.4)}
+.svc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.svc-logo{width:44px;height:44px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px}
+.svc-info{flex:1}
+.svc-name{font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.svc-verify{background:var(--grad);border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff}
+.svc-cat{font-size:11px;color:var(--text3)}
+.svc-desc{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.svc-footer{display:flex;justify-content:space-between;align-items:center}
+.svc-price{font-size:16px;font-weight:800;font-family:"Space Grotesk",monospace;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.svc-rating{font-size:11px;color:var(--gold);font-weight:700}
+.svc-vip-disc{font-size:10px;color:var(--teal);background:rgba(0,212,170,0.1);padding:3px 8px;border-radius:8px;font-weight:700}
+/* MENU */
+.menu-item{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;transition:background 0.15s}
+.menu-item:hover{background:rgba(255,255,255,0.03)}
+.menu-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.menu-text{flex:1}
+.menu-name{font-size:13px;font-weight:700;color:var(--text)}
+.menu-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.menu-arrow{color:var(--text3);font-size:20px}
+/* PROFILE */
+.profile-header{padding:20px 18px 16px;display:flex;align-items:center;gap:14px}
+.profile-av{width:70px;height:70px;border-radius:50%;border:3px solid transparent;background-image:linear-gradient(var(--card),var(--card)),var(--grad);background-origin:border-box;background-clip:padding-box,border-box;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.profile-name{font-size:18px;font-weight:900;color:var(--text);margin-bottom:4px}
+.profile-type-pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;margin-bottom:6px}
+.profile-type-fizik{background:rgba(79,142,247,0.15);color:var(--blue);border:1px solid rgba(79,142,247,0.3)}
+.profile-type-yuridik{background:rgba(139,47,201,0.15);color:var(--purple);border:1px solid rgba(139,47,201,0.3)}
+.profile-stats-row{display:flex;gap:14px;margin-top:2px}
+.profile-stat{font-size:11px;color:var(--text2);font-weight:600}
+.profile-stat b{color:var(--text);font-weight:800}
+.profile-type-switch{display:flex;margin:0 14px 14px;background:var(--card);border-radius:16px;padding:4px;border:1px solid var(--border)}
+.ptype-btn{flex:1;padding:9px;border-radius:12px;text-align:center;font-size:12px;font-weight:800;cursor:pointer;color:var(--text3);transition:all 0.2s}
+.ptype-btn.active{background:var(--grad);color:#fff;box-shadow:0 4px 15px rgba(232,67,106,0.3)}
+.vip-progress-card{margin:0 14px 14px;background:linear-gradient(135deg,#1e1040,#120a28);border-radius:20px;padding:16px;border:1px solid rgba(139,47,201,0.3)}
+.vip-prog-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.vip-prog-title{font-size:13px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.vip-current{font-size:20px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.vip-prog-bar-wrap{background:rgba(255,255,255,0.07);border-radius:10px;height:8px;margin-bottom:8px;overflow:hidden}
+.vip-prog-bar{height:100%;border-radius:10px;background:var(--grad);width:42%}
+.vip-prog-sub{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-weight:600}
+/* WALLET */
+.wallet-hero{margin:14px;border-radius:24px;padding:22px;background:linear-gradient(135deg,#3d1080 0%,#1e0840 100%);border:1px solid rgba(139,47,201,0.3);position:relative;overflow:hidden}
+.wallet-hero::before{content:"";position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(232,67,106,0.25) 0%,transparent 70%);border-radius:50%}
+.wallet-btn{flex:1;padding:12px;border-radius:14px;border:none;cursor:pointer;font-size:13px;font-weight:800;font-family:"Nunito",sans-serif;transition:transform 0.15s}
+.wallet-btn:hover{transform:scale(1.02)}
+.wallet-btn.primary{background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(10px)}
+.wallet-btn.secondary{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8)}
+.tx-item{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.tx-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tx-info{flex:1}
+.tx-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.tx-date{font-size:11px;color:var(--text3)}
+.tx-amt{font-size:14px;font-weight:800;font-family:"Space Grotesk",monospace}
+.tx-amt.inc{color:var(--teal)}
+.tx-amt.dec{color:var(--red)}
+/* PIPELINE */
+.pipeline-col{min-width:120px;background:var(--card);border-radius:16px;padding:10px;border:1px solid var(--border);flex-shrink:0}
+.pipeline-col-title{font-size:10px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;text-align:center}
+.pipeline-client{width:44px;height:44px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 4px;cursor:pointer;border:2px solid var(--border);transition:border-color 0.2s}
+.pipeline-client:hover{border-color:var(--purple)}
+.pipeline-client-name{font-size:9px;color:var(--text3);text-align:center;font-weight:700;margin-bottom:6px}
+/* SUB SCREEN */
+.sub-screen{display:none;position:absolute;top:0;left:0;right:0;bottom:0;flex-direction:column;background:var(--bg);z-index:60}
+.sub-screen.open{display:flex}
+.sub-header{padding:44px 18px 12px;display:flex;align-items:center;gap:10px;background:rgba(13,8,24,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:10}
+.sub-back{font-size:24px;cursor:pointer;color:var(--text2);font-weight:700}
+.sub-title{font-size:17px;font-weight:900;color:var(--text)}
+/* B2B */
+.b2b-badge{background:linear-gradient(135deg,#1a3a6b,#0d2040);border:1px solid rgba(79,142,247,0.4);border-radius:14px;padding:12px 14px;margin:0 14px 10px;display:flex;align-items:center;gap:10px;cursor:pointer}
+/* LOGIN */
+#screen-login{background:radial-gradient(ellipse at top,#2d1060 0%,#0d0818 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px}
+.login-btn{width:100%;padding:16px;border-radius:16px;border:none;cursor:pointer;background:var(--grad);color:#fff;font-size:16px;font-weight:800;font-family:"Nunito",sans-serif;box-shadow:0 8px 30px rgba(232,67,106,0.4);margin-bottom:16px;transition:transform 0.15s}
+.login-btn:hover{transform:translateY(-2px)}
+/* CHAT INNER */
+.chat-inner{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:70;display:none;flex-direction:column}
+.chat-inner.open{display:flex}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.chat-msgs::-webkit-scrollbar{display:none}
+.bubble-wrap{display:flex;gap:8px;align-items:flex-end}
+.bubble-wrap.mine{flex-direction:row-reverse}
+.bubble-av{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.bubble{max-width:68%;padding:10px 13px;border-radius:18px;font-size:13px;line-height:1.5;position:relative}
+.bubble.theirs{background:var(--card);color:var(--text);border-radius:18px 18px 18px 4px}
+.bubble.mine{background:linear-gradient(135deg,#8B2FC9,#E8436A);color:#fff;border-radius:18px 18px 4px 18px}
+.bubble-time{font-size:10px;opacity:0.6;margin-top:3px;text-align:right}
+/* CHAT INPUT BAR */
+.chat-input-bar{background:rgba(13,8,24,0.98);border-top:1px solid var(--border);padding:10px 14px;flex-shrink:0}
+.chat-attach-row{display:flex;gap:8px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chat-attach-row::-webkit-scrollbar{display:none}
+.attach-btn{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;cursor:pointer}
+.attach-icon{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.attach-lbl{font-size:9px;color:var(--text3);font-weight:700}
+.chat-input-row{display:flex;align-items:center;gap:8px}
+.chat-input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:10px 16px;font-size:13px;color:var(--text);font-family:"Nunito",sans-serif;outline:none}
+.chat-input::placeholder{color:var(--text3)}
+.chat-send{width:40px;height:40px;border-radius:50%;background:var(--grad);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chat-mic{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+/* HOME HERO */
+.home-hero{margin:14px;border-radius:24px;padding:20px;background:linear-gradient(135deg,#1e1040 0%,#120a28 100%);border:1px solid rgba(139,47,201,0.25);position:relative;overflow:hidden}
+.home-hero::before{content:"";position:absolute;top:-50px;right:-50px;width:180px;height:180px;background:radial-gradient(circle,rgba(232,67,106,0.2) 0%,transparent 70%);border-radius:50%}
+/* NOTIF PANEL */
+.notif-panel{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:80;display:none;flex-direction:column}
+.notif-panel.open{display:flex}
+.notif-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.notif-icon{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.notif-body{flex:1}
+.notif-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.notif-sub{font-size:11px;color:var(--text3)}
+.notif-time{font-size:10px;color:var(--text3)}
+.notif-unread{width:8px;height:8px;border-radius:50%;background:var(--pink);flex-shrink:0}
+/* VIP CARDS */
+.vip-card{margin:0 14px 10px;border-radius:20px;padding:16px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color 0.2s}
+.vip-card:hover{border-color:rgba(139,47,201,0.5)}
+.vip-badge-big{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.vip-card-info{flex:1}
+.vip-card-title{font-size:14px;font-weight:900;color:var(--text);margin-bottom:4px}
+.vip-card-perks{font-size:11px;color:var(--text3);line-height:1.5}
+.vip-card-pts{font-size:12px;font-weight:800;font-family:"Space Grotesk",monospace}
+/* HIRING */
+.hiring-banner{margin:14px 14px 0;border-radius:20px;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#1e3560,#0d1e40);border:1px solid rgba(79,142,247,0.3);padding:16px;display:flex;justify-content:space-between;align-items:center}
+.hiring-btn{margin:10px 14px 0;padding:12px;background:rgba(79,142,247,0.15);border-radius:14px;border:1px solid rgba(79,142,247,0.3);display:flex;align-items:center;gap:10px;cursor:pointer}
+.hiring-btn-arrow{margin-left:auto;color:var(--text3);font-size:18px}
+/* ONLINE CHIPS */
+.chat-top-row{display:flex;gap:0;overflow-x:auto;padding:8px 14px;scrollbar-width:none}
+.chat-top-row::-webkit-scrollbar{display:none}
+.online-chip{display:flex;flex-direction:column;align-items:center;gap:5px;margin-right:16px;flex-shrink:0;cursor:pointer}
+.online-av{width:52px;height:52px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(232,67,106,0.5)}
+.online-name{font-size:10px;color:var(--text2);font-weight:700}
+</style>
+</head>
+<body>
+<div class="phone" id="mainPhone">
+  <div class="notch"></div>
+
+  <!-- ═══ LOGIN ═══ -->
+  <div class="screen active" id="screen-login">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;">
+      <img id="loginLogo" style="width:90px;height:90px;border-radius:24px;object-fit:cover;margin-bottom:22px;box-shadow:0 20px 60px rgba(139,47,201,0.5)" alt="BOLDO">
+      <div style="font-size:30px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px">BOLDO</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:6px;text-align:center;font-weight:700">To'g'ri maqsadli odamlar va foydali</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:36px;text-align:center;font-weight:700">kontentlar platformasi</div>
+      <div style="width:100%;background:var(--card);border:1px solid rgba(139,47,201,0.3);border-radius:16px;padding:16px 18px;margin-bottom:14px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Telefon raqam</div>
+        <div style="font-size:18px;font-weight:700;color:var(--text);font-family:'Space Grotesk',monospace">+998 90 123 45 67</div>
+      </div>
+      <button class="login-btn" onclick="enterApp()">SMS orqali kirish →</button>
+      <div style="font-size:11px;color:var(--text3);text-align:center">Kirish orqali Foydalanish shartlarini qabul qilasiz</div>
+    </div>
+  </div>
+
+  <!-- ═══ HOME ═══ -->
+  <div class="screen" id="screen-home">
+    <div class="brand-bar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img id="homeLogo" style="width:34px;height:34px;border-radius:10px;object-fit:cover" alt="B">
+        <span class="brand-name">BOLDO</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="text-align:right">
+          <div style="font-size:12px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">1 250 000 so'm</div>
+          <div style="font-size:10px;color:var(--text3)">Balans</div>
+        </div>
+        <div class="vip-pill">VIP 3</div>
+        <div class="bell-btn" onclick="openNotif()">🔔<div class="bell-dot">5</div></div>
+      </div>
+    </div>
+    <div class="scroll">
+      <!-- Verify banner -->
+      <div onclick="openSub('sub-verify')" style="margin:12px 14px 0;background:linear-gradient(135deg,rgba(255,209,102,0.15),rgba(255,140,66,0.1));border:1px solid rgba(255,209,102,0.4);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div style="font-size:24px">⚠️</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:800;color:var(--gold)">Verifikatsiyadan o'ting</div><div style="font-size:11px;color:var(--text3)">Barcha imkoniyatlardan foydalanish uchun</div></div>
+        <div style="font-size:18px;color:var(--gold)">›</div>
+      </div>
+      <!-- Hero -->
+      <div class="home-hero" style="margin-top:12px">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:3px">Xush kelibsiz 👋</div>
+        <div style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:14px">Jasur Toshmatov</div>
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Umumiy hisob</div>
+        <div style="font-size:30px;font-weight:900;font-family:'Space Grotesk',monospace;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:3px">1 250 000 <span style="font-size:15px;color:var(--text2);font-weight:400">so'm</span></div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px">EXP: 12,500 ball • VIP 3 — 10% chegirma</div>
+        <div style="display:flex;gap:8px">
+          <button onclick="goTo('wallet')" style="flex:1;padding:11px 8px;border-radius:14px;border:none;cursor:pointer;font-size:12px;font-weight:800;font-family:'Nunito',sans-serif;background:var(--grad);color:#fff;box-shadow:0 6px 20px rgba(232,67,106,0.35)">➕ To'ldirish</button>
+          <button onclick="goTo('chat')" style="flex:1;padding:11px 8px;border-radius:14px;border:none;cursor:pointer;font-size:12px;font-weight:800;font-family:'Nunito',sans-serif;background:rgba(255,255,255,0.07);color:var(--text);border:1px solid var(--border)">💬 Chat</button>
+          <button onclick="goTo('services')" style="flex:1;padding:11px 8px;border-radius:14px;border:none;cursor:pointer;font-size:12px;font-weight:800;font-family:'Nunito',sans-serif;background:rgba(255,255,255,0.07);color:var(--text);border:1px solid var(--border)">🏪 Xizmatlar</button>
+        </div>
+      </div>
+      <!-- VIP INFO shortcut -->
+      <div onclick="openSub('sub-vip')" style="margin:12px 14px 0;background:linear-gradient(135deg,rgba(139,47,201,0.15),rgba(232,67,106,0.1));border:1px solid rgba(139,47,201,0.35);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer">
+        <div style="font-size:32px">🏆</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">VIP 3 — Faol</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">12,500 / 30,000 EXP • VIP 4 ga 17,500 kerak</div>
+          <div style="background:rgba(255,255,255,0.07);border-radius:8px;height:5px;margin-top:8px;overflow:hidden"><div style="height:100%;width:42%;background:var(--grad);border-radius:8px"></div></div>
+        </div>
+        <div style="font-size:18px;color:var(--text3)">›</div>
+      </div>
+      <!-- Stats -->
+      <div style="display:flex;gap:10px;padding:14px 14px 4px">
+        <div style="flex:1;background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--border)"><div style="font-size:20px;margin-bottom:6px">💬</div><div style="font-size:16px;font-weight:800;color:var(--text);font-family:'Space Grotesk',monospace">24</div><div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:2px">Xabar</div></div>
+        <div style="flex:1;background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--border)"><div style="font-size:20px;margin-bottom:6px">👥</div><div style="font-size:16px;font-weight:800;color:var(--text);font-family:'Space Grotesk',monospace">8</div><div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:2px">Guruhlar</div></div>
+        <div style="flex:1;background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--border)"><div style="font-size:20px;margin-bottom:6px">🎬</div><div style="font-size:16px;font-weight:800;color:var(--text);font-family:'Space Grotesk',monospace">48</div><div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:2px">Reels</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHAT ═══ -->
+  <div class="screen" id="screen-chat">
+    <div style="position:sticky;top:0;z-index:40;background:rgba(13,8,24,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:44px 18px 0;flex-shrink:0">
+      <div style="font-size:19px;font-weight:900;color:var(--text);padding-bottom:10px">💬 Chat</div>
+      <div class="tab-bar" style="padding:0;border-bottom:none">
+        <div class="tab-btn active" onclick="switchTab(this,'chat-tab-chats')">💬 Chatlar</div>
+        <div class="tab-btn" onclick="switchTab(this,'chat-tab-groups')">👥 Guruhlar</div>
+      </div>
+    </div>
+    <div id="chat-tab-chats" class="scroll" style="display:flex;flex-direction:column">
+      <div class="sec-title">Onlayn do'stlar</div>
+      <div class="chat-top-row">
+        <div class="online-chip"><div class="online-av">👩‍💼</div><div class="online-name">Malika</div></div>
+        <div class="online-chip"><div class="online-av">👨‍💻</div><div class="online-name">Sanjar</div></div>
+        <div class="online-chip"><div class="online-av">👩‍🎨</div><div class="online-name">Nilufar</div></div>
+        <div class="online-chip"><div class="online-av">🧑‍🏫</div><div class="online-name">Botir</div></div>
+      </div>
+      <div class="sec-title">Barcha xabarlar</div>
+      <div class="msg-item" onclick="openChatInner('Malika Xolmatova','👩‍💼')"><div class="msg-av">👩‍💼<div class="msg-online"></div></div><div class="msg-body"><div class="msg-name">Malika Xolmatova <span class="msg-time">14:32</span></div><div class="msg-preview">Hujjatni ko'rdim, rahmat!<span class="msg-badge">2</span></div></div></div>
+      <div class="msg-item" onclick="openChatInner('Sanjar Dev','👨‍💻')"><div class="msg-av">👨‍💻</div><div class="msg-body"><div class="msg-name">Sanjar Dev <span class="msg-time">12:15</span></div><div class="msg-preview">✅ Loyiha tayyor, tekshiring!</div></div></div>
+      <div class="msg-item" onclick="openChatInner('Nilufar Dizayner','👩‍🎨')"><div class="msg-av">👩‍🎨<div class="msg-online"></div></div><div class="msg-body"><div class="msg-name">Nilufar Dizayner <span class="msg-time">11:30</span></div><div class="msg-preview">📎 dizayn-final.fig yuborildi<span class="msg-badge">1</span></div></div></div>
+      <div class="msg-item" onclick="openChatInner('Botir Usmon','🧑‍🏫')"><div class="msg-av">🧑‍🏫</div><div class="msg-body"><div class="msg-name">Botir Usmon <span class="msg-time">Kecha</span></div><div class="msg-preview">Yig'ilish qachon bo'ladi?</div></div></div>
+      <div class="msg-item" onclick="openChatInner('TechHub UZ','🏢')"><div class="msg-av">🏢</div><div class="msg-body"><div class="msg-name">TechHub UZ <span class="msg-time">Kecha</span></div><div class="msg-preview">Yangi ish o'rni bor...</div></div></div>
+    </div>
+    <div id="chat-tab-groups" class="scroll" style="display:none;flex-direction:column">
+      <div class="sec-title">Mening guruhlarim</div>
+      <div class="group-card"><div class="group-av" style="background:rgba(139,47,201,0.15)">💻</div><div class="group-info"><div class="group-name">IT Developers UZ</div><div class="group-meta">1,240 a'zo • Faol</div></div><div class="group-badge" style="background:rgba(0,212,170,0.15);color:var(--teal)">✓ Admin</div></div>
+      <div class="group-card"><div class="group-av" style="background:rgba(255,140,66,0.15)">📱</div><div class="group-info"><div class="group-name">Flutter UZ Community</div><div class="group-meta">560 a'zo • Faol</div></div><div class="group-badge" style="background:rgba(0,212,170,0.15);color:var(--teal)">✓ A'zo</div></div>
+      <div class="group-card"><div class="group-av" style="background:rgba(232,67,106,0.15)">📊</div><div class="group-info"><div class="group-name">Biznes & Startuplar</div><div class="group-meta">892 a'zo • Faol</div></div><div class="group-badge" style="background:rgba(0,212,170,0.15);color:var(--teal)">✓ A'zo</div></div>
+      <div class="sec-title">Tavsiya etilgan</div>
+      <div class="group-card"><div class="group-av" style="background:rgba(79,142,247,0.15)">🎨</div><div class="group-info"><div class="group-name">Design Community UZ</div><div class="group-meta">3,100 a'zo</div></div><div class="group-badge" style="background:var(--grad);color:#fff">Qo'shilish</div></div>
+      <div class="group-card"><div class="group-av" style="background:rgba(0,212,170,0.15)">🏋️</div><div class="group-info"><div class="group-name">Sog'liq & Sport</div><div class="group-meta">2,450 a'zo</div></div><div class="group-badge" style="background:var(--grad);color:#fff">Qo'shilish</div></div>
+    </div>
+    <!-- CHAT INNER -->
+    <div class="chat-inner" id="chatInner">
+      <div class="sub-header">
+        <span class="sub-back" onclick="closeChatInner()">‹</span>
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px" id="chatInnerAv">👩‍💼</div>
+        <div style="flex:1"><div class="sub-title" id="chatInnerName">Malika Xolmatova</div><div style="font-size:11px;color:var(--teal)">● Onlayn</div></div>
+        <div style="display:flex;gap:8px">
+          <div style="width:34px;height:34px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer">📞</div>
+          <div style="width:34px;height:34px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer">📹</div>
+        </div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="bubble-wrap"><div class="bubble-av">👩‍💼</div><div><div class="bubble theirs">Salom! Hujjatni ko'rib chiqdim, hammasi joyida ✅<div class="bubble-time">14:28</div></div></div></div>
+        <div class="bubble-wrap mine"><div class="bubble-av">😊</div><div><div class="bubble mine">Rahmat! Qanday fikr?<div class="bubble-time">14:29</div></div></div></div>
+        <div class="bubble-wrap"><div class="bubble-av">👩‍💼</div><div><div class="bubble theirs">Juda zo'r chiqibdi 🔥 Ertaga uchrashuvda gaplashamiz<div class="bubble-time">14:31</div></div></div></div>
+        <div class="bubble-wrap mine"><div class="bubble-av">😊</div><div><div class="bubble mine">Yaxshi, kutaman 👍<div class="bubble-time">14:32</div></div></div></div>
+      </div>
+      <div class="chat-input-bar">
+        <div class="chat-attach-row">
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(79,142,247,0.15)">📎</div><div class="attach-lbl">Fayl</div></div>
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(0,212,170,0.15)">🖼️</div><div class="attach-lbl">Rasm</div></div>
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(255,140,66,0.15)">📍</div><div class="attach-lbl">Lokatsiya</div></div>
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(232,67,106,0.15)">😄</div><div class="attach-lbl">Stiker</div></div>
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(139,47,201,0.15)">🎵</div><div class="attach-lbl">Audio</div></div>
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(255,209,102,0.15)">📋</div><div class="attach-lbl">Kontakt</div></div>
+          <div class="attach-btn"><div class="attach-icon" style="background:rgba(0,212,170,0.1)">📊</div><div class="attach-lbl">So'rovnoma</div></div>
+        </div>
+        <div class="chat-input-row">
+          <div class="chat-mic">🎙️</div>
+          <input class="chat-input" placeholder="Xabar yozing..." id="chatInputField">
+          <button class="chat-send" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MEDIA (REELS+VIDEO) ═══ -->
+  <div class="screen" id="screen-reels">
+    <div style="position:sticky;top:0;z-index:40;background:rgba(13,8,24,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:44px 18px 0;flex-shrink:0">
+      <div style="font-size:19px;font-weight:900;color:var(--text);padding-bottom:10px">🎬 Media</div>
+      <div class="tab-bar" style="padding:0;border-bottom:none">
+        <div class="tab-btn active" onclick="switchTab(this,'reels-tab-reels')">🎬 Reels</div>
+        <div class="tab-btn" onclick="switchTab(this,'reels-tab-video')">📺 Video</div>
+      </div>
+    </div>
+    <div id="reels-tab-reels" class="scroll" style="display:flex;flex-direction:column;padding:14px 14px 0">
+      <div style="background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--teal);font-weight:700">🤖 AI kontent filtri yoqilgan — bemani kontentlar avtomatik bloklanadi</div>
+      <div class="reel-grid">
+        <div class="reel-card"><div class="reel-thumb">🍳</div><div class="reel-overlay"><div class="reel-user">@chef_jasur</div><div class="reel-likes">❤️ 4.2k</div></div><div class="reel-play">▶</div></div>
+        <div class="reel-card"><div class="reel-thumb">💪</div><div class="reel-overlay"><div class="reel-user">@sport_uz</div><div class="reel-likes">❤️ 8.1k</div></div><div class="reel-play">▶</div><div class="reel-verified">✓</div></div>
+        <div class="reel-card"><div class="reel-thumb">📚</div><div class="reel-overlay"><div class="reel-user">@edu_pro</div><div class="reel-likes">❤️ 2.9k</div></div><div class="reel-play">▶</div></div>
+        <div class="reel-card"><div class="reel-thumb">🎸</div><div class="reel-overlay"><div class="reel-user">@music_uz</div><div class="reel-likes">❤️ 11k</div></div><div class="reel-play">▶</div><div class="reel-verified">✓</div></div>
+        <div class="reel-card"><div class="reel-thumb">🌿</div><div class="reel-overlay"><div class="reel-user">@nature_view</div><div class="reel-likes">❤️ 6.7k</div></div><div class="reel-play">▶</div></div>
+        <div class="reel-card"><div class="reel-thumb">👨‍💻</div><div class="reel-overlay"><div class="reel-user">@dev_tips</div><div class="reel-likes">❤️ 3.4k</div></div><div class="reel-play">▶</div><div class="reel-verified">✓</div></div>
+      </div>
+    </div>
+    <div id="reels-tab-video" class="scroll" style="display:none;flex-direction:column">
+      <div class="sec-title" style="padding-top:10px">Mashhur videolar</div>
+      <div class="video-card"><div class="video-thumb">🏗️<div class="video-dur">28:14</div><div class="video-play-btn">▶</div></div><div class="video-info"><div class="video-title">O'zbekistonda qurilish biznesini boshlash</div><div class="video-meta"><span>BuildPro UZ</span><span>15.2K ko'rish</span><span>2 kun</span></div></div></div>
+      <div class="video-card"><div class="video-thumb">💻<div class="video-dur">45:30</div><div class="video-play-btn">▶</div></div><div class="video-info"><div class="video-title">Flutter bilan mobil ilova yaratish</div><div class="video-meta"><span>DevSchool UZ</span><span>8.7K ko'rish</span><span>3 kun</span></div></div></div>
+      <div class="video-card"><div class="video-thumb">📈<div class="video-dur">18:45</div><div class="video-play-btn">▶</div></div><div class="video-info"><div class="video-title">2026-yilda investitsiya strategiyasi</div><div class="video-meta"><span>Finance UZ</span><span>22.4K ko'rish</span><span>1 kun</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ SERVICES ═══ -->
+  <div class="screen" id="screen-services">
+    <div style="position:sticky;top:0;z-index:40;background:rgba(13,8,24,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0">
+      <div style="padding:44px 18px 8px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:19px;font-weight:900;color:var(--text)">🏪 Xizmatlar</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="text-align:right"><div style="font-size:12px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">1 250 000 so'm</div><div style="font-size:10px;color:var(--text3)">Balans</div></div>
+          <div class="vip-pill">VIP 3</div>
+        </div>
+      </div>
+      <div class="tab-bar" style="padding:0 14px;border-bottom:none">
+        <div class="tab-btn active" onclick="switchTab(this,'svc-tab-xizmatlar')">🏪 Xizmatlar</div>
+        <div class="tab-btn" onclick="switchTab(this,'svc-tab-ish')">💼 Ish Topish/Berish</div>
+      </div>
+    </div>
+    <div id="svc-tab-xizmatlar" class="scroll" style="display:flex;flex-direction:column">
+      <div class="sec-title">Tasdiqlangan xizmatlar</div>
+      <div class="svc-card"><div class="svc-header"><div class="svc-logo">🏥</div><div class="svc-info"><div class="svc-name">MedCenter Plus <span class="svc-verify">✓</span></div><div class="svc-cat">Tibbiyot • Andijon</div></div></div><div class="svc-desc">Yurak-qon tomir, nevrologiya, stomatologiya. 24/7 qabul mavjud.</div><div class="svc-footer"><div class="svc-price">50 000 so'm</div><div><div class="svc-rating">⭐ 4.9 (312)</div><div class="svc-vip-disc">VIP3: 10% chegirma</div></div></div></div>
+      <div class="svc-card"><div class="svc-header"><div class="svc-logo">⚖️</div><div class="svc-info"><div class="svc-name">LexPro Huquq <span class="svc-verify">✓</span></div><div class="svc-cat">Huquqiy • Toshkent</div></div></div><div class="svc-desc">Biznes ro'yxatdan o'tkazish, shartnomalar, mulk masalalari.</div><div class="svc-footer"><div class="svc-price">100 000 so'm</div><div><div class="svc-rating">⭐ 4.8 (89)</div><div class="svc-vip-disc">VIP3: 10% chegirma</div></div></div></div>
+      <div class="svc-card"><div class="svc-header"><div class="svc-logo">🚚</div><div class="svc-info"><div class="svc-name">FastDeliver UZ <span class="svc-verify">✓</span></div><div class="svc-cat">Yetkazib berish • O'zbekiston</div></div></div><div class="svc-desc">24 soat ichida yetkazib berish. Sovuq zanjir mavjud.</div><div class="svc-footer"><div class="svc-price">15 000 so'm</div><div><div class="svc-rating">⭐ 4.7 (1,204)</div><div class="svc-vip-disc">VIP3: 10% chegirma</div></div></div></div>
+    </div>
+    <div id="svc-tab-ish" class="scroll" style="display:none;flex-direction:column">
+      <div style="display:flex;gap:8px;padding:10px 14px 0">
+        <div onclick="switchJobTab(this,'job-ads')" style="flex:1;padding:10px;background:rgba(79,142,247,0.15);border-radius:14px;border:1px solid rgba(79,142,247,0.3);text-align:center;font-size:12px;font-weight:800;color:var(--blue);cursor:pointer">📋 Ish e'lonlari</div>
+        <div onclick="switchJobTab(this,'job-resume')" style="flex:1;padding:10px;background:var(--card);border-radius:14px;border:1px solid var(--border);text-align:center;font-size:12px;font-weight:800;color:var(--text3);cursor:pointer">👤 Rezyumalar</div>
+      </div>
+      <div id="job-ads" style="display:flex;flex-direction:column">
+        <div class="sec-title">120+ Ochiq o'rinlar</div>
+        <div class="svc-card"><div class="svc-header"><div class="svc-logo">🏢</div><div class="svc-info"><div class="svc-name">Flutter Developer</div><div class="svc-cat">TechHub UZ • Toshkent</div></div></div><div class="svc-desc">2+ yil tajriba. Dart, REST API, GetX. Ish haqi muzokarali.</div><div class="svc-footer"><div class="svc-price">5-8 mln so'm</div><div><div class="svc-rating">⏰ Bugun</div></div></div></div>
+        <div class="svc-card"><div class="svc-header"><div class="svc-logo">💰</div><div class="svc-info"><div class="svc-name">Moliyaviy Tahlilchi</div><div class="svc-cat">Finance Pro • Toshkent</div></div></div><div class="svc-desc">Excel, 1C, moliyaviy hisobot. Tajriba 3+ yil.</div><div class="svc-footer"><div class="svc-price">4-6 mln so'm</div><div><div class="svc-rating">⏰ 1 kun oldin</div></div></div></div>
+      </div>
+      <div id="job-resume" style="display:none;flex-direction:column">
+        <div class="sec-title">Ish izlovchilar</div>
+        <div class="svc-card"><div class="svc-header"><div class="svc-logo">👨‍💻</div><div class="svc-info"><div class="svc-name">Sanjar Yusupov</div><div class="svc-cat">Flutter Dev • 3 yil tajriba</div></div></div><div class="svc-desc">Dart, Firebase, REST API. GitHub profili mavjud. Remote ishlashga tayyor.</div><div class="svc-footer"><div class="svc-price">Kutilgan: 6 mln</div><div><div class="svc-rating">⭐ TOP</div></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ WALLET ═══ -->
+  <div class="screen" id="screen-wallet">
+    <div class="top-bar"><div class="top-bar-title">💳 Hamyon</div></div>
+    <div class="scroll">
+      <div class="wallet-hero">
+        <div style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Umumiy balans</div>
+        <div style="font-size:36px;font-weight:900;color:#fff;font-family:'Space Grotesk',monospace;margin-bottom:16px">1 250 000 so'm</div>
+        <div style="display:flex;gap:8px">
+          <button class="wallet-btn primary">➕ To'ldirish</button>
+          <button class="wallet-btn secondary">📤 O'tkazma</button>
+          <button class="wallet-btn secondary">📊 Tarix</button>
+        </div>
+      </div>
+      <div style="margin:14px;background:var(--card);border-radius:20px;padding:14px;border:1px solid var(--border)">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px">VIP Progress</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:14px;font-weight:800;color:var(--text)">VIP 3</span><span style="font-size:12px;color:var(--text2)">12,500 / 30,000 EXP</span></div>
+        <div style="background:rgba(255,255,255,0.07);border-radius:10px;height:8px;overflow:hidden"><div style="height:100%;width:42%;background:var(--grad);border-radius:10px"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px">VIP 4 uchun yana 17,500 EXP kerak</div>
+      </div>
+      <div class="sec-title">So'nggi operatsiyalar</div>
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(0,212,170,0.12)">⬇️</div><div class="tx-info"><div class="tx-name">PayMe orqali kirim</div><div class="tx-date">Bugun, 14:20</div></div><div class="tx-amt inc">+500 000</div></div>
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(232,67,106,0.12)">⬆️</div><div class="tx-info"><div class="tx-name">MedCenter Plus — to'lov</div><div class="tx-date">Kecha, 11:00</div></div><div class="tx-amt dec">−45 000</div></div>
+      <div class="tx-item"><div class="tx-icon" style="background:rgba(0,212,170,0.12)">⬇️</div><div class="tx-info"><div class="tx-name">Click orqali kirim</div><div class="tx-date">3 kun oldin</div></div><div class="tx-amt inc">+1 000 000</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROFILE ═══ -->
+  <div class="screen" id="screen-profile">
+    <div class="top-bar"><div class="top-bar-title">👤 Profil</div></div>
+    <div class="scroll">
+      <div class="profile-header">
+        <div class="profile-av">👨‍💼</div>
+        <div class="profile-info">
+          <div class="profile-name">Jasur Toshmatov</div>
+          <span class="profile-type-pill profile-type-fizik" id="profileTypePill">Jismoniy shaxs ✓</span>
+          <div class="profile-stats-row"><div class="profile-stat"><b>48</b> Reels</div><div class="profile-stat"><b>12</b> Video</div><div class="profile-stat"><b>3</b> Xizmat</div></div>
+        </div>
+      </div>
+      <div class="profile-type-switch">
+        <div class="ptype-btn active" onclick="switchPType(this,'fizik')">👤 Jismoniy</div>
+        <div class="ptype-btn" onclick="switchPType(this,'yuridik')">🏢 Yuridik</div>
+      </div>
+      <div id="profile-fizik">
+        <div class="vip-progress-card">
+          <div class="vip-prog-header"><div class="vip-prog-title">VIP Daraja</div><div class="vip-current">VIP 3 🔥</div></div>
+          <div class="vip-prog-bar-wrap"><div class="vip-prog-bar"></div></div>
+          <div class="vip-prog-sub"><span>12,500 EXP</span><span>VIP 4: 30,000</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--teal);background:rgba(0,212,170,0.08);padding:8px 12px;border-radius:10px">✅ 10% chegirma • Ustuvor support • Maxsus stikkerlar</div>
+        </div>
+        <div class="menu-item" onclick="openSub('sub-vip')"><div class="menu-icon" style="background:rgba(255,209,102,0.12)">🏆</div><div class="menu-text"><div class="menu-name">VIP darajalar</div><div class="menu-sub">Barcha VIP imkoniyatlari</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-video')"><div class="menu-icon" style="background:rgba(255,140,66,0.12)">🎬</div><div class="menu-text"><div class="menu-name">Video joylash</div><div class="menu-sub">Reels va video kanalim</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-resume')"><div class="menu-icon" style="background:rgba(79,142,247,0.12)">📄</div><div class="menu-text"><div class="menu-name">Rezyume joylash</div><div class="menu-sub">HR larga ko'rinish</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-support')"><div class="menu-icon" style="background:rgba(0,212,170,0.12)">🎧</div><div class="menu-text"><div class="menu-name">Qo'llab-quvvatlash</div><div class="menu-sub">Yordam va murojaat</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item"><div class="menu-icon" style="background:rgba(139,47,201,0.12)">✏️</div><div class="menu-text"><div class="menu-name">Profilni tahrirlash</div><div class="menu-sub">Rasm, ism, bio</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item"><div class="menu-icon" style="background:rgba(0,212,170,0.12)">🔒</div><div class="menu-text"><div class="menu-name">Xavfsizlik</div><div class="menu-sub">Biometrika, PIN kod</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item"><div class="menu-icon" style="background:rgba(255,78,106,0.12)">🚪</div><div class="menu-text"><div class="menu-name">Chiqish</div><div class="menu-sub">Akkountdan chiqish</div></div><div class="menu-arrow">›</div></div>
+      </div>
+      <div id="profile-yuridik" style="display:none">
+        <div class="vip-progress-card" style="border-color:rgba(139,47,201,0.4)">
+          <div class="vip-prog-header"><div class="vip-prog-title">Kompaniya VIP</div><div class="vip-current">BIZ-PRO 🏆</div></div>
+          <div class="vip-prog-bar-wrap"><div class="vip-prog-bar" style="width:65%"></div></div>
+          <div class="vip-prog-sub"><span>65,000 EXP</span><span>ENTERPRISE: 100,000</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--purple);background:rgba(139,47,201,0.08);padding:8px 12px;border-radius:10px">🏢 TechHub Solutions LLC • Tasdiqlangan ✓</div>
+        </div>
+        <div class="menu-item" onclick="openSub('sub-vip')"><div class="menu-icon" style="background:rgba(255,209,102,0.12)">🏆</div><div class="menu-text"><div class="menu-name">VIP darajalar</div><div class="menu-sub">Biznes VIP imkoniyatlari</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-ish-elon')"><div class="menu-icon" style="background:rgba(79,142,247,0.12)">💼</div><div class="menu-text"><div class="menu-name">Ish e'loni berish</div><div class="menu-sub">Xodimlarni qidirish</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-mening-xizmatlar')"><div class="menu-icon" style="background:rgba(0,212,170,0.12)">🛍️</div><div class="menu-text"><div class="menu-name">Xizmatlarim</div><div class="menu-sub">Pipeline va boshqaruv</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-umumiy-pipeline')"><div class="menu-icon" style="background:rgba(255,209,102,0.12)">📊</div><div class="menu-text"><div class="menu-name">Umumiy Pipeline</div><div class="menu-sub">Barcha mijozlar</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-b2b')"><div class="menu-icon" style="background:rgba(139,47,201,0.12)">🤝</div><div class="menu-text"><div class="menu-name">B2B Hamkorlik</div><div class="menu-sub">Biznesdan biznesca</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openSub('sub-support')"><div class="menu-icon" style="background:rgba(0,212,170,0.12)">🎧</div><div class="menu-text"><div class="menu-name">Support</div><div class="menu-sub">Biznes qo'llab-quvvatlash</div></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item"><div class="menu-icon" style="background:rgba(255,78,106,0.12)">🚪</div><div class="menu-text"><div class="menu-name">Chiqish</div></div><div class="menu-arrow">›</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav" id="bottomNav" style="display:none">
+    <div class="nav-item active" id="nav-home" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-lbl">Bosh</div></div>
+    <div class="nav-item" id="nav-chat" onclick="goTo('chat')"><div class="nav-icon">💬</div><div class="nav-lbl">Chat</div></div>
+    <div class="nav-item" id="nav-reels" onclick="goTo('reels')"><div class="nav-icon">🎬</div><div class="nav-lbl">Media</div></div>
+    <div class="nav-item" id="nav-services" onclick="goTo('services')"><div class="nav-icon">🏪</div><div class="nav-lbl">Xizmatlar</div></div>
+    <div class="nav-item" id="nav-profile" onclick="goTo('profile')"><div class="nav-icon">👤</div><div class="nav-lbl">Profil</div></div>
+  </div>
+
+  <!-- ══ NOTIFICATION PANEL ══ -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="sub-header">
+      <span class="sub-back" onclick="closeNotif()">‹</span>
+      <span class="sub-title">🔔 Bildirishnomalar</span>
+      <span style="font-size:11px;color:var(--pink);font-weight:800;margin-left:auto;cursor:pointer">Barchasini o'qi</span>
+    </div>
+    <div style="flex:1;overflow-y:auto;scrollbar-width:none">
+      <div style="font-size:11px;color:var(--text3);font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:12px 16px 4px">Bugun</div>
+      <div class="notif-item"><div class="notif-icon" style="background:rgba(232,67,106,0.12)">💬</div><div class="notif-body"><div class="notif-title">Malika Xolmatova xabar yubordi</div><div class="notif-sub">Hujjatni ko'rdim, rahmat!</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="notif-time">14:32</div><div class="notif-unread"></div></div></div>
+      <div class="notif-item"><div class="notif-icon" style="background:rgba(0,212,170,0.12)">✅</div><div class="notif-body"><div class="notif-title">Verifikatsiya kutilmoqda</div><div class="notif-sub">Hujjatlaringiz moderator tomonidan ko'rib chiqilmoqda</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="notif-time">12:00</div><div class="notif-unread"></div></div></div>
+      <div class="notif-item"><div class="notif-icon" style="background:rgba(255,209,102,0.12)">🏆</div><div class="notif-body"><div class="notif-title">VIP 3 ga yetdingiz!</div><div class="notif-sub">10% chegirma faollashdi</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="notif-time">10:15</div><div class="notif-unread"></div></div></div>
+      <div style="font-size:11px;color:var(--text3);font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:12px 16px 4px">Kecha</div>
+      <div class="notif-item"><div class="notif-icon" style="background:rgba(139,47,201,0.12)">❤️</div><div class="notif-body"><div class="notif-title">Reelsingizga 142 like</div><div class="notif-sub">@sport_uz va boshqalar</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="notif-time">Kecha</div></div></div>
+      <div class="notif-item"><div class="notif-icon" style="background:rgba(79,142,247,0.12)">📋</div><div class="notif-body"><div class="notif-title">Yangi ish e'loni sizga mos</div><div class="notif-sub">Flutter Developer — TechHub UZ</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="notif-time">Kecha</div></div></div>
+      <div class="notif-item"><div class="notif-icon" style="background:rgba(0,212,170,0.12)">💳</div><div class="notif-body"><div class="notif-title">Hisobingizga 500 000 so'm tushdi</div><div class="notif-sub">PayMe orqali o'tkazma</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="notif-time">Kecha</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ VIP DARAJALAR ══ -->
+  <div class="sub-screen" id="sub-vip">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-vip')">‹</span><span class="sub-title">🏆 VIP Darajalar</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="background:linear-gradient(135deg,rgba(139,47,201,0.15),rgba(232,67,106,0.1));border:1px solid rgba(139,47,201,0.3);border-radius:18px;padding:16px;margin-bottom:14px;text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">🏆</div>
+        <div style="font-size:18px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Hozirgi daraja: VIP 3</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">12,500 / 30,000 EXP</div>
+        <div style="background:rgba(255,255,255,0.07);border-radius:10px;height:8px;margin:10px 0;overflow:hidden"><div style="height:100%;width:42%;background:var(--grad);border-radius:10px"></div></div>
+        <div style="font-size:11px;color:var(--text3)">VIP 4 ga 17,500 EXP kerak</div>
+      </div>
+      <div class="vip-card" style="background:rgba(0,212,170,0.06);border-color:rgba(0,212,170,0.2)"><div class="vip-badge-big" style="background:rgba(0,212,170,0.1)">🌱</div><div class="vip-card-info"><div class="vip-card-title">VIP 1 — Boshlang'ich</div><div class="vip-card-perks">• Asosiy funksiyalar<br>• Chat va guruhlar<br>• Kontent ko'rish</div><div class="vip-card-pts" style="color:var(--teal);margin-top:6px">0 EXP dan</div></div></div>
+      <div class="vip-card" style="background:rgba(79,142,247,0.06);border-color:rgba(79,142,247,0.2)"><div class="vip-badge-big" style="background:rgba(79,142,247,0.1)">⭐</div><div class="vip-card-info"><div class="vip-card-title">VIP 2 — Faol</div><div class="vip-card-perks">• 5% chegirma<br>• Reels va video yuklash<br>• Rezyume joylash</div><div class="vip-card-pts" style="color:var(--blue);margin-top:6px">5,000 EXP dan</div></div></div>
+      <div class="vip-card" style="background:rgba(139,47,201,0.1);border-color:rgba(139,47,201,0.4)"><div class="vip-badge-big" style="background:rgba(139,47,201,0.15)">🔥</div><div class="vip-card-info"><div class="vip-card-title">VIP 3 — Pro ✓ Sizniki</div><div class="vip-card-perks">• 10% chegirma<br>• Ustuvor support<br>• Maxsus stikkerlar<br>• Xizmatlar bo'limi</div><div class="vip-card-pts" style="color:var(--purple);margin-top:6px">12,000 EXP dan</div></div></div>
+      <div class="vip-card"><div class="vip-badge-big" style="background:rgba(255,209,102,0.1)">💎</div><div class="vip-card-info"><div class="vip-card-title">VIP 4 — Elite</div><div class="vip-card-perks">• 15% chegirma<br>• Verify nishon<br>• Kengaytirilgan tahlil<br>• Reklama berish imkoni</div><div class="vip-card-pts" style="color:var(--gold);margin-top:6px">30,000 EXP dan</div></div></div>
+      <div class="vip-card"><div class="vip-badge-big" style="background:rgba(255,140,66,0.1)">👑</div><div class="vip-card-info"><div class="vip-card-title">VIP 5 — Master</div><div class="vip-card-perks">• 20% chegirma<br>• Maxsus rang nishon<br>• Beta funksiyalar<br>• API kirish imkoni</div><div class="vip-card-pts" style="color:var(--orange);margin-top:6px">80,000 EXP dan</div></div></div>
+      <div class="vip-card" style="background:rgba(232,67,106,0.06);border-color:rgba(232,67,106,0.2)"><div class="vip-badge-big" style="background:rgba(232,67,106,0.1)">🚀</div><div class="vip-card-info"><div class="vip-card-title">VIP 6-10 — Legend</div><div class="vip-card-perks">• 30% gacha chegirma<br>• Platina nishon<br>• Maxsus hodimlar xizmati<br>• Hamkor kompaniya imkoni</div><div class="vip-card-pts" style="color:var(--pink);margin-top:6px">200,000+ EXP</div></div></div>
+      <div style="background:var(--card);border-radius:16px;padding:14px;margin-top:4px;border:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:8px">⚡ EXP qanday to'planadi?</div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.8">• Xizmatlardan foydalanish: +50-500 EXP<br>• Reels va video yuklash: +100 EXP<br>• Ish e'loni joylash: +200 EXP<br>• Har kunlik kirish: +10 EXP<br>• Do'stlarni taklif qilish: +300 EXP<br>• Sharh va reyting: +20 EXP</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VERIFY ══ -->
+  <div class="sub-screen" id="sub-verify">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-verify')">‹</span><span class="sub-title">✅ Verifikatsiya</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="text-align:center;padding:20px 0 24px">
+        <div style="font-size:56px;margin-bottom:12px">🛡️</div>
+        <div style="font-size:18px;font-weight:900;color:var(--text);margin-bottom:8px">Hisobingizni tasdiqlang</div>
+        <div style="font-size:13px;color:var(--text3);line-height:1.7">Barcha imkoniyatlardan foydalanish uchun shaxsiyatingizni tasdiqlang. Bu bir martalik jarayon.</div>
+      </div>
+      <div style="background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid rgba(79,142,247,0.3);cursor:pointer">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="font-size:28px">📱</div><div><div style="font-size:15px;font-weight:800;color:var(--text)">MyID orqali (Tezkor)</div><div style="font-size:11px;color:var(--teal)">Avtomatik • 1 daqiqa</div></div></div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px">O'zbekiston MyID davlat tizimi orqali avtomatik tekshirish. Eng tez va ishonchli usul.</div>
+        <button style="width:100%;background:var(--grad);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:800;cursor:pointer">MyID orqali tasdiqlash →</button>
+      </div>
+      <div style="background:var(--card);border-radius:20px;padding:16px;border:1px solid rgba(139,47,201,0.25);cursor:pointer">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="font-size:28px">🪪</div><div><div style="font-size:15px;font-weight:800;color:var(--text)">Pasport + Jonli video</div><div style="font-size:11px;color:var(--orange)">Moderator • 1-24 soat</div></div></div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Pasport rasmi va yuzingizni ko'rsatuvchi qisqa video moderator tomonidan tekshiriladi.</div>
+        <button style="width:100%;background:var(--card2);color:var(--text2);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">Pasport bilan tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VIDEO JOYLASH ══ -->
+  <div class="sub-screen" id="sub-video">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-video')">‹</span><span class="sub-title">🎬 Video joylash</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="background:var(--card);border-radius:20px;border:2px dashed rgba(255,140,66,0.4);padding:30px;text-align:center;margin-bottom:14px"><div style="font-size:48px;margin-bottom:10px">📤</div><div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:6px">Video yuklash</div><div style="font-size:11px;color:var(--text3)">MP4, MOV • Maks 500MB</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--border);text-align:center;cursor:pointer"><div style="font-size:28px;margin-bottom:6px">🎬</div><div style="font-size:12px;font-weight:700;color:var(--text)">Reels</div><div style="font-size:10px;color:var(--text3)">Qisqa video</div></div>
+        <div style="background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--border);text-align:center;cursor:pointer"><div style="font-size:28px;margin-bottom:6px">📺</div><div style="font-size:12px;font-weight:700;color:var(--text)">Video</div><div style="font-size:10px;color:var(--text3)">Uzun format</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REZYUME ══ -->
+  <div class="sub-screen" id="sub-resume">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-resume')">‹</span><span class="sub-title">📄 Rezyume</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="background:var(--card);border-radius:20px;border:2px dashed rgba(79,142,247,0.4);padding:24px;text-align:center;margin-bottom:14px"><div style="font-size:40px;margin-bottom:8px">📝</div><div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:6px">Rezyume yaratish</div><div style="font-size:11px;color:var(--text3);margin-bottom:14px">HR larga ko'rinarli bo'ling</div><button style="background:var(--grad);color:#fff;border:none;border-radius:12px;padding:10px 24px;font-size:13px;font-weight:800;cursor:pointer">+ Yangi rezyume</button></div>
+      <div style="background:var(--card);border-radius:18px;padding:14px;border:1px solid rgba(79,142,247,0.3)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:13px;font-weight:800;color:var(--text)">Mening rezyumem</span><span style="font-size:10px;color:var(--teal)">Faol ✓</span></div><div style="font-size:11px;color:var(--text3);margin-bottom:4px">👨‍💻 Flutter Developer • 3 yil tajriba</div><div style="font-size:11px;color:var(--text3)">👁 124 ko'rish bu oy</div></div>
+    </div>
+  </div>
+
+  <!-- ══ SUPPORT ══ -->
+  <div class="sub-screen" id="sub-support">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-support')">‹</span><span class="sub-title">🎧 Support</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="background:linear-gradient(135deg,rgba(0,212,170,0.15),rgba(79,142,247,0.1));border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid rgba(0,212,170,0.2)"><div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px">VIP 3 Ustuvor Support</div><div style="font-size:11px;color:var(--teal)">O'rtacha javob: 5 daqiqa</div></div>
+      <div class="menu-item" style="background:var(--card);border-radius:16px;margin-bottom:8px"><div class="menu-icon" style="background:rgba(0,212,170,0.12)">💬</div><div class="menu-text"><div class="menu-name">Chat orqali</div><div class="menu-sub">24/7 onlayn operator</div></div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" style="background:var(--card);border-radius:16px;margin-bottom:8px"><div class="menu-icon" style="background:rgba(79,142,247,0.12)">📞</div><div class="menu-text"><div class="menu-name">Qo'ng'iroq</div><div class="menu-sub">+998 71 200-00-01</div></div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" style="background:var(--card);border-radius:16px;margin-bottom:8px"><div class="menu-icon" style="background:rgba(255,140,66,0.12)">📋</div><div class="menu-text"><div class="menu-name">Ticket yuborish</div><div class="menu-sub">Murojaat tizimi</div></div><div class="menu-arrow">›</div></div>
+    </div>
+  </div>
+
+  <!-- ══ ISH E'LON ══ -->
+  <div class="sub-screen" id="sub-ish-elon">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-ish-elon')">‹</span><span class="sub-title">💼 Ish e'loni berish</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="background:var(--card);border-radius:20px;padding:16px;border:1px solid rgba(79,142,247,0.3)">
+        <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:14px">Yangi ish e'loni</div>
+        <div style="margin-bottom:10px"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:700">LAVOZIM</div><div style="background:var(--card2);border-radius:10px;padding:10px;font-size:12px;color:var(--text2)">Flutter Developer...</div></div>
+        <div style="margin-bottom:10px"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:700">ISH HAQI</div><div style="background:var(--card2);border-radius:10px;padding:10px;font-size:12px;color:var(--text2)">5 000 000 - 8 000 000 so'm</div></div>
+        <button style="width:100%;background:var(--grad);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:800;cursor:pointer">📤 E'lonni joylash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ XIZMATLARIM ══ -->
+  <div class="sub-screen" id="sub-mening-xizmatlar">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-mening-xizmatlar')">‹</span><span class="sub-title">🛍️ Xizmatlarim</span></div>
+    <div class="scroll" style="padding:14px">
+      <button style="width:100%;background:var(--grad);color:#fff;border:none;border-radius:14px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:14px">➕ Xizmat qo'shish</button>
+      <div style="background:var(--card);border-radius:18px;border:1px solid var(--border);padding:14px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:44px;height:44px;background:rgba(0,212,170,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px">💻</div><div style="flex:1"><div style="font-size:14px;font-weight:800;color:var(--text)">IT Maslahat</div><div style="font-size:11px;color:var(--text3)">150 000 so'm / soat</div></div><div style="font-size:10px;font-weight:800;color:var(--teal);background:rgba(0,212,170,0.1);padding:4px 8px;border-radius:8px">Faol</div></div>
+        <div style="display:flex;gap:6px"><button onclick="openSub('sub-svc-pipeline')" style="flex:2;background:rgba(139,47,201,0.2);border:1px solid rgba(139,47,201,0.4);border-radius:10px;padding:8px;font-size:11px;font-weight:800;color:var(--purple);cursor:pointer;font-family:'Nunito',sans-serif">📊 Pipeline (8)</button><button style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:11px;font-weight:800;color:var(--text2);cursor:pointer;font-family:'Nunito',sans-serif">✏️</button><button style="flex:1;background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.3);border-radius:10px;padding:8px;font-size:11px;font-weight:800;color:var(--teal);cursor:pointer;font-family:'Nunito',sans-serif">⚡</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PIPELINE ══ -->
+  <div class="sub-screen" id="sub-svc-pipeline">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-svc-pipeline')">‹</span><span class="sub-title">📊 Pipeline</span></div>
+    <div style="flex:1;overflow-x:auto;overflow-y:hidden;padding:14px;display:flex;gap:10px;align-items:flex-start">
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--blue)">🔵 Yangi</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(79,142,247,0.15)">👩‍💼</div><div class="pipeline-client-name">Dilnoza</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(79,142,247,0.15)">🧑‍💼</div><div class="pipeline-client-name">Bobur</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--orange)">🟠 Ko'rilmoqda</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(255,140,66,0.15)">👨‍💻</div><div class="pipeline-client-name">Sardor</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--gold)">🟡 Muzokara</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(255,209,102,0.15)">👩‍🏫</div><div class="pipeline-client-name">Feruza</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--purple)">🟣 Shartnoma</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(139,47,201,0.15)">👨‍🎨</div><div class="pipeline-client-name">Timur</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--teal)">🟢 1-Qism</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(0,212,170,0.15)">🧑‍🏫</div><div class="pipeline-client-name">Aziz</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--teal)">🟢 2-Qism</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(0,212,170,0.15)">👩‍💼</div><div class="pipeline-client-name">Maftuna</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--green)">✅ Yakunlandi</div><div class="pipeline-client" style="background:rgba(0,212,170,0.1);border-color:rgba(0,212,170,0.4)">🏢</div><div class="pipeline-client-name">TechCo</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--red)">❌ Rad etildi</div><div class="pipeline-client" style="background:rgba(255,78,106,0.1)">👤</div><div class="pipeline-client-name">Anonim</div></div>
+    </div>
+  </div>
+
+  <!-- ══ MIJOZ INFO ══ -->
+  <div class="sub-screen" id="sub-mijoz-info">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-mijoz-info')">‹</span><span class="sub-title">👩‍💼 Mijoz</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="text-align:center;padding:20px 0"><div style="width:80px;height:80px;border-radius:50%;background:rgba(79,142,247,0.2);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;border:3px solid rgba(79,142,247,0.4)">👩‍💼</div><div style="font-size:18px;font-weight:800;color:var(--text)">Dilnoza Hamidova</div><div style="font-size:12px;color:var(--text3)">Mijoz ID: #00124</div><div style="display:inline-block;margin-top:8px;padding:4px 12px;background:rgba(79,142,247,0.15);border-radius:20px;font-size:11px;font-weight:800;color:var(--blue)">🔵 Yangi so'rov</div></div>
+      <div style="background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;border:1px solid var(--border)"><div style="font-size:12px;color:var(--text3);font-weight:700;margin-bottom:10px">KONTAKT</div><div style="font-size:12px;color:var(--text);margin-bottom:6px">📞 +998 90 555 12 34</div><div style="font-size:12px;color:var(--text);margin-bottom:6px">📧 dilnoza@email.com</div><div style="font-size:12px;color:var(--text)">📍 Toshkent, Chilonzor</div></div>
+      <div style="display:flex;gap:8px"><button style="flex:1;background:var(--grad);color:#fff;border:none;border-radius:12px;padding:12px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">✅ Qabul</button><button style="flex:1;background:rgba(255,78,106,0.15);color:var(--red);border:1px solid rgba(255,78,106,0.3);border-radius:12px;padding:12px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">❌ Rad etish</button></div>
+    </div>
+  </div>
+
+  <!-- ══ UMUMIY PIPELINE ══ -->
+  <div class="sub-screen" id="sub-umumiy-pipeline">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-umumiy-pipeline')">‹</span><span class="sub-title">📊 Umumiy Pipeline</span></div>
+    <div style="flex:1;overflow-x:auto;overflow-y:hidden;padding:14px;display:flex;gap:10px;align-items:flex-start">
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--blue)">🔵 Yangi</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(79,142,247,0.15)">👩‍💼</div><div class="pipeline-client-name">Dilnoza</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(79,142,247,0.15)">🧑‍💼</div><div class="pipeline-client-name">Bobur</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--orange)">🟠 Ko'rilmoqda</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(255,140,66,0.15)">👨‍💻</div><div class="pipeline-client-name">Sardor</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--gold)">🟡 Muzokara</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(255,209,102,0.15)">👩‍🏫</div><div class="pipeline-client-name">Feruza</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--purple)">🟣 Shartnoma</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(139,47,201,0.15)">🏢</div><div class="pipeline-client-name">MedCo</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--teal)">🟢 Jarayonda</div><div class="pipeline-client" onclick="openSub('sub-mijoz-info')" style="background:rgba(0,212,170,0.15)">🧑‍🏫</div><div class="pipeline-client-name">Aziz</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--green)">✅ Yakunlandi</div><div class="pipeline-client" style="background:rgba(0,212,170,0.1)">🏢</div><div class="pipeline-client-name">TechCo</div></div>
+      <div class="pipeline-col"><div class="pipeline-col-title" style="color:var(--red)">❌ Rad</div><div class="pipeline-client" style="background:rgba(255,78,106,0.1)">👤</div><div class="pipeline-client-name">Anonim</div></div>
+    </div>
+  </div>
+
+  <!-- ══ B2B ══ -->
+  <div class="sub-screen" id="sub-b2b">
+    <div class="sub-header"><span class="sub-back" onclick="closeSub('sub-b2b')">‹</span><span class="sub-title">🤝 B2B Hamkorlik</span></div>
+    <div class="scroll" style="padding:14px">
+      <div style="background:linear-gradient(135deg,#1a3a6b,#0d2040);border-radius:20px;padding:20px;margin-bottom:14px;border:1px solid rgba(79,142,247,0.4)">
+        <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px">B2B Platform</div>
+        <div style="font-size:12px;color:var(--blue);margin-bottom:12px">Biznesdan biznesca hamkorlik</div>
+        <div style="display:flex;gap:8px">
+          <div style="flex:1;text-align:center;background:rgba(79,142,247,0.15);border-radius:12px;padding:10px"><div style="font-size:20px;font-weight:900;color:var(--text)">12</div><div style="font-size:10px;color:var(--text3)">Hamkorlar</div></div>
+          <div style="flex:1;text-align:center;background:rgba(0,212,170,0.15);border-radius:12px;padding:10px"><div style="font-size:20px;font-weight:900;color:var(--text)">3</div><div style="font-size:10px;color:var(--text3)">Faol bitim</div></div>
+          <div style="flex:1;text-align:center;background:rgba(255,209,102,0.15);border-radius:12px;padding:10px"><div style="font-size:20px;font-weight:900;color:var(--text)">8</div><div style="font-size:10px;color:var(--text3)">So'rovlar</div></div>
+        </div>
+      </div>
+      <button style="width:100%;background:var(--grad);color:#fff;border:none;border-radius:14px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:14px;font-family:'Nunito',sans-serif">➕ Hamkorlik so'rovi</button>
+      <div class="sec-title" style="padding:0 0 8px">Faol hamkorlar</div>
+      <div class="b2b-badge"><div style="font-size:28px">🏥</div><div style="flex:1"><div style="font-size:13px;font-weight:800;color:var(--text)">MedCenter Plus</div><div style="font-size:11px;color:var(--text3)">6 oy hamkorlik</div></div><div style="font-size:10px;font-weight:800;color:var(--teal)">Faol ✓</div></div>
+      <div class="b2b-badge"><div style="font-size:28px">⚖️</div><div style="flex:1"><div style="font-size:13px;font-weight:800;color:var(--text)">LexPro Huquq</div><div style="font-size:11px;color:var(--text3)">2 oy hamkorlik</div></div><div style="font-size:10px;font-weight:800;color:var(--teal)">Faol ✓</div></div>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+// LOGO
+const LOGO_URI = "data:image/png;base64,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";
+document.getElementById('loginLogo').src = LOGO_URI;
+document.getElementById('homeLogo').src = LOGO_URI;
+
+function enterApp(){
+  const l=document.getElementById("screen-login");
+  l.style.opacity="0";l.style.transform="scale(0.95)";l.style.transition="all 0.4s";
+  setTimeout(()=>{l.style.display="none";document.getElementById("bottomNav").style.display="flex";goTo("home");},400);
+}
+function goTo(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  const s=document.getElementById("screen-"+name);
+  if(s){s.classList.add("active");s.scrollTop=0;}
+  const n=document.getElementById("nav-"+name);
+  if(n)n.classList.add("active");
+}
+function switchTab(el,targetId){
+  const parent=el.parentElement;
+  parent.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  const screen=el.closest(".screen");
+  if(!screen)return;
+  screen.querySelectorAll('[id^="chat-tab-"],[id^="reels-tab-"],[id^="svc-tab-"]').forEach(d=>{d.style.display="none";});
+  const t=document.getElementById(targetId);
+  if(t)t.style.display="flex";
+}
+function switchJobTab(el,targetId){
+  const parent=el.parentElement;
+  parent.querySelectorAll("div").forEach(b=>{b.style.color="var(--text3)";b.style.background="var(--card)";b.style.borderColor="var(--border)";});
+  el.style.color="var(--blue)";el.style.background="rgba(79,142,247,0.15)";el.style.borderColor="rgba(79,142,247,0.3)";
+  ["job-ads","job-resume"].forEach(id=>{const d=document.getElementById(id);if(d)d.style.display="none";});
+  const t=document.getElementById(targetId);if(t)t.style.display="flex";
+}
+function switchPType(el,type){
+  document.querySelectorAll(".ptype-btn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  const pill=document.getElementById("profileTypePill");
+  document.getElementById("profile-fizik").style.display=type==="fizik"?"block":"none";
+  document.getElementById("profile-yuridik").style.display=type==="yuridik"?"block":"none";
+  if(type==="fizik"){pill.textContent="Jismoniy shaxs ✓";pill.className="profile-type-pill profile-type-fizik";}
+  else{pill.textContent="Yuridik shaxs ✓";pill.className="profile-type-pill profile-type-yuridik";}
+}
+function openSub(id){document.getElementById(id).classList.add("open");}
+function closeSub(id){document.getElementById(id).classList.remove("open");}
+function openNotif(){document.getElementById("notifPanel").classList.add("open");}
+function closeNotif(){document.getElementById("notifPanel").classList.remove("open");}
+function openChatInner(name,av){
+  document.getElementById("chatInnerName").textContent=name;
+  document.getElementById("chatInnerAv").textContent=av;
+  document.getElementById("chatInner").classList.add("open");
+}
+function closeChatInner(){document.getElementById("chatInner").classList.remove("open");}
+function sendMsg(){
+  const inp=document.getElementById("chatInputField");
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const msgs=document.getElementById("chatMsgs");
+  const now=new Date();
+  const t=now.getHours()+":"+(now.getMinutes()<10?"0":"")+now.getMinutes();
+  const div=document.createElement("div");
+  div.className="bubble-wrap mine";
+  div.innerHTML=`<div class="bubble-av">😊</div><div><div class="bubble mine">${txt}<div class="bubble-time">${t}</div></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  inp.value="";
+}
+
+// Init
+document.getElementById("chat-tab-groups").style.display="none";
+document.getElementById("reels-tab-video").style.display="none";
+document.getElementById("svc-tab-ish").style.display="none";
+document.getElementById("job-resume").style.display="none";
+document.getElementById("profile-yuridik").style.display="none";
+</script>
+</body>
+</html>
